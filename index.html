@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2b1838">
+<title>Mirror Me</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f1ee,#1a1120);--card:light-dark(#fff,#251a2e);--ink:light-dark(#1d1426,#f4ecf6);
+--mute:light-dark(#6d5f73,#b6a6bd);--line:light-dark(#e6dbe0,#3a2c44);--acc:#ff6f4f;--acc2:light-dark(#7b5ea7,#b9a0e0);
+--me:light-dark(#ffe4dc,#4a2633);--tw:light-dark(#efe9f7,#2f2340)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;
+padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2{font-family:Sora,Inter,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(28px,6vw,40px)}h2{font-size:20px;margin-bottom:10px}
+.wrap{max-width:760px;margin:0 auto;padding:14px max(4vw,14px) 40px}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;padding:16px;border-radius:24px;
+background:linear-gradient(140deg,#2b1838,#4a2346 60%,#7a3346);color:#fbeff4}
+.mirror{position:relative;width:118px;height:118px}.mirror svg{position:absolute;inset:0}
+.face{position:absolute;inset:13px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 35% 30%,#ffd6c9,#b56a7a);
+display:grid;place-items:center;font:700 36px Sora,sans-serif;color:#3a1830;box-shadow:inset 0 0 0 3px rgba(255,255,255,.35)}
+.face img{width:100%;height:100%;object-fit:cover}
+.stats{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:14px;color:#f7dbe5}.stats b{font-size:16px;color:#fff}
+.lvl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.lvl button{min-height:40px;border:0;background:#ff6f4f;color:#1d0f12}
+.lvl .alt{background:rgba(255,255,255,.14);color:#fff}
+.pill{font-size:13px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.14);color:#fff}
+.pill.ok{background:#3d7a5a}
+nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:14px 0;position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0}
+nav button{min-height:44px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;font:600 15px Inter,sans-serif}
+nav button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#1d0f12}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.muted{color:var(--mute);font-size:14px}
+button,.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);
+background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+button:disabled{opacity:.6}
+.pri{background:var(--acc);border-color:var(--acc);color:#1d0f12}.ghost{background:transparent}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+input,textarea,select{font:16px Inter,sans-serif;width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{resize:vertical;min-height:70px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>.grow{flex:1 1 200px}
+.chat{display:flex;flex-direction:column;gap:10px;min-height:240px;max-height:55vh;overflow-y:auto;padding:4px 2px 8px}
+.msg{max-width:86%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end;background:var(--me);border-bottom-right-radius:6px}
+.msg.assistant{align-self:flex-start;background:var(--tw);border-bottom-left-radius:6px}
+.who{display:block;font-size:12px;color:var(--mute);margin-bottom:2px}
+.tools{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.tools button{min-height:34px;padding:0 10px;font-size:13px;border-radius:10px}
+.fix{margin-top:8px;display:grid;gap:6px}
+.composer{display:flex;gap:8px;align-items:flex-end;margin-top:10px}.composer textarea{min-height:46px;max-height:140px}
+.icon{width:46px;padding:0;flex:none}.icon svg{width:22px;height:22px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:40px;font-size:14px}.seg button[aria-pressed=true]{background:var(--acc2);color:#fff}
+.facts h3{font:600 14px Inter,sans-serif;color:var(--acc2);margin:16px 0 6px}
+.fact{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}.fact span{flex:1}
+.fact button{min-height:34px;font-size:13px;padding:0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.ph{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.ph img{width:100%;aspect-ratio:1;object-fit:cover;display:block}.ph .b{padding:8px;display:grid;gap:6px}
+.ph input{padding:8px}.ph .row button{min-height:34px;font-size:13px;padding:0 8px;flex:1}
+.line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.line q{font-style:italic}.clip{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}.clip audio{height:36px;max-width:100%}
+.rec{background:#c62828!important;border-color:#c62828!important;color:#fff!important}
+.done{color:var(--acc2);font-weight:600;font-size:13px}
+.idea{border-top:1px solid var(--line);padding:14px 0}.idea h3{font:700 17px Sora,sans-serif;margin:0 0 4px}
+.idea p{margin:4px 0}.idea ol{margin:6px 0;padding-left:20px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tags span{font-size:13px;padding:3px 9px;border-radius:99px;background:var(--tw)}
+.idea .row button{min-height:36px;font-size:13px;padding:0 10px}
+.on-btn{background:var(--acc2)!important;color:#fff!important;border-color:var(--acc2)!important}
+.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;overflow-wrap:anywhere}
+.qchip{min-height:36px;font-size:14px;text-align:left;justify-content:flex-start}
+.model{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.model input{width:22px;height:22px}.model small{display:block;color:var(--mute)}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.cam{position:fixed;inset:0;background:#000;z-index:20;display:grid;grid-template-rows:1fr auto}
+.cam video{width:100%;height:100%;object-fit:cover}.cam .row{padding:16px;justify-content:center;background:#000}
+.hidden{display:none!important}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;
+font-size:14px;max-width:90vw;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30}
+#toast.show{opacity:1}
+@keyframes pulse{50%{opacity:.4}}.think{animation:pulse 1.2s infinite}
+@media(prefers-reduced-motion:reduce){.think{animation:none}}
+@media(max-width:620px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center}.stats,.lvl{justify-content:center}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="mirror">
+      <svg viewBox="0 0 118 118" aria-hidden="true">
+        <circle cx="59" cy="59" r="53" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="8"/>
+        <circle id="ring" cx="59" cy="59" r="53" fill="none" stroke="#ff6f4f" stroke-width="8" stroke-linecap="round"
+          stroke-dasharray="333" stroke-dashoffset="333" transform="rotate(-90 59 59)" style="transition:stroke-dashoffset .8s"/>
+      </svg>
+      <div class="face" id="face">?</div>
+    </div>
+    <div>
+      <h1 id="title">Mirror Me</h1>
+      <div class="stats" id="stats"></div>
+      <div class="lvl">
+        <button id="levelUp">Get smarter</button>
+        <button id="openSetup" class="alt">AI &amp; backup</button>
+        <button id="install" class="alt hidden">Install</button>
+      </div>
+      <div class="lvl"><span class="pill" id="aiPill">AI: not loaded</span><span class="pill hidden" id="cloudPill"></span><span class="pill" id="brainInfo">Brain v0</span><span class="pill" id="privPill">Private · on this phone</span></div>
+    </div>
+  </header>
+
+  <nav role="tablist">
+    <button role="tab" data-tab="talk" aria-selected="true">Talk</button>
+    <button role="tab" data-tab="ideas" aria-selected="false">Ideas</button>
+    <button role="tab" data-tab="create" aria-selected="false">Write</button>
+    <button role="tab" data-tab="teach" aria-selected="false">Teach</button>
+    <button role="tab" data-tab="photos" aria-selected="false">Photos</button>
+    <button role="tab" data-tab="voice" aria-selected="false">Voice</button>
+  </nav>
+
+  <!-- SETUP -->
+  <section id="setup">
+    <div class="card" id="nameCard">
+      <h2>Your name</h2>
+      <form class="row" id="nameForm"><input class="grow" id="nameIn" placeholder="Your first name" aria-label="Your name"><button class="pri">Save</button></form>
+    </div>
+    <div class="card">
+      <h2>Your twin's brain</h2>
+      <p class="muted" style="margin-top:0" id="gpuNote">Pick an AI model to download once on Wi-Fi. After that it runs completely offline on this phone. Bigger = smarter but slower.</p>
+      <div id="models"><p class="muted">Checking your phone…</p></div>
+      <div class="row" style="margin-top:10px"><button class="pri" id="loadAI">Download &amp; start</button><button class="ghost" id="delModel">Delete downloaded model</button></div>
+      <div class="bar"><i id="barFill"></i></div>
+      <p class="muted" id="loadText" style="margin:6px 0 0"></p>
+    </div>
+    <div class="card">
+      <h2>Cloud boost (optional)</h2>
+      <p class="muted" style="margin-top:0">Connect a bigger online AI for sharper answers. Your twin is still stored only on this phone, but the features you tick are sent to that company while it answers. Leave this off to stay 100% private. If the cloud is unreachable, it falls back to the phone AI.</p>
+      <label class="row" style="gap:8px;margin-bottom:10px"><input type="checkbox" id="cOn" style="width:22px;height:22px"> <b>Use cloud AI</b></label>
+      <div id="cBox" style="display:grid;gap:10px">
+        <select id="cProv" aria-label="AI company"></select>
+        <input id="cBase" class="hidden" placeholder="Base URL, e.g. https://example.com/v1" aria-label="Base URL">
+        <input id="cKey" type="password" placeholder="Paste your API key" autocomplete="off" aria-label="API key">
+        <p class="muted" id="cHelp" style="margin:0"></p>
+        <div class="row"><input id="cModel" class="grow" list="cModels" placeholder="Model name" aria-label="Model"><datalist id="cModels"></datalist><button id="cLoad">Load models</button></div>
+        <div><span class="muted">Use the cloud for:</span>
+          <div class="row" id="cUse" style="margin-top:6px"></div></div>
+        <div class="row"><button class="pri" id="cSave">Save</button><button id="cTest">Test connection</button></div>
+        <p class="muted" style="margin:0;font-size:13px">Your key stays on this phone and is never put in backup files. Paid providers charge per use; set a spending limit on their website.</p>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Backup &amp; restore</h2>
+      <p class="muted" style="margin-top:0">Packs your memories, photos, voice clips, ideas and brain into one compressed file. Keep it on a USB stick or your PC, or use it to move your twin to another phone.</p>
+      <div class="row"><button class="pri" id="backup">Make backup file</button>
+        <label class="btn">Restore from file<input type="file" id="restore" accept=".mmz,.gz,application/gzip,application/octet-stream" class="sr"></label></div>
+      <p class="muted" id="storeInfo" style="margin:8px 0 0"></p>
+    </div>
+  </section>
+
+  <!-- TALK -->
+  <section id="talk" class="on">
+    <div class="card hidden" id="brainCard"></div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <div class="seg" role="group" aria-label="Who is talking">
+          <button id="modeMe" aria-pressed="true">Teach me</button><button id="modeCoach" aria-pressed="false">Better me</button><button id="modeGuest" aria-pressed="false">Guest</button>
+        </div>
+        <label class="row muted" style="gap:6px"><input type="checkbox" id="auto" style="width:20px;height:20px"> Speak replies</label>
+      </div>
+      <div class="chips"><button id="interview" class="ghost">Interview me</button><button id="clearChat" class="ghost">Clear chat</button></div>
+      <div class="chat" id="chat" aria-live="polite"></div>
+      <form class="composer" id="form">
+        <label for="inp" class="sr">Message</label>
+        <textarea id="inp" rows="1" placeholder="Say something to your twin…"></textarea>
+        <button class="icon pri" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 12l16-8-6 16-2-6z"/></svg></button>
+      </form>
+      <p class="muted" id="talkNote" style="margin:10px 0 0"></p>
+    </div>
+  </section>
+
+  <!-- IDEAS -->
+  <section id="ideas">
+    <div class="card">
+      <h2>Ideas for your life</h2>
+      <p class="muted" style="margin-top:0">Built from what your twin knows about you. Rate them and the next batch gets better.</p>
+      <div class="seg" role="group" aria-label="Idea type" style="margin-bottom:10px">
+        <button data-kind="money" aria-pressed="true">Money</button><button data-kind="life" aria-pressed="false">Life</button><button data-kind="saved" aria-pressed="false">Saved</button>
+      </div>
+      <div class="row" id="ideaGen"><input id="focus" class="grow" placeholder="Optional focus: e.g. under £100, using my 3D printer"><button class="pri" id="genIdeas">Give me 3 ideas</button></div>
+      <p class="muted" style="margin:8px 0 0;font-size:13px">Ideas to think over, not financial advice. Check the numbers before spending anything.</p>
+      <div id="ideaList"></div>
+    </div>
+  </section>
+
+  <!-- WRITE -->
+  <section id="create">
+    <div class="card">
+      <h2>Write like me</h2>
+      <div class="row">
+        <select id="wType" class="grow" aria-label="What to write">
+          <option>TikTok caption with hashtags</option><option>60-second video script</option><option>YouTube video description</option>
+          <option>Medium article intro</option><option>Facebook post</option><option>Book blurb</option><option>Text message to a mate</option><option>Email</option></select>
+        <textarea id="wTopic" class="grow" style="flex-basis:100%" placeholder="What's it about?"></textarea>
+        <button class="pri" id="wGo">Write it</button>
+      </div>
+      <div id="wOut" class="hidden">
+        <div class="out" id="wText"></div>
+        <div class="row" style="margin-top:8px"><button id="wCopy">Copy</button><button id="wAgain" class="ghost">Try again</button></div>
+        <div class="row" style="margin-top:8px"><input id="wFix" class="grow" placeholder="Not quite me? e.g. shorter, more Yorkshire"><button id="wTeach">Teach my style</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEACH -->
+  <section id="teach">
+    <div class="card">
+      <h2>Tell it about you</h2>
+      <form id="factForm" class="row">
+        <select id="cat" class="grow" aria-label="Category"></select>
+        <textarea id="factTxt" class="grow" style="flex-basis:100%" placeholder="e.g. I always say 'nowt' and 'summat'."></textarea>
+        <button class="pri">Save to my twin</button>
+      </form>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">What it knows</h2><input id="search" placeholder="Search memories" style="max-width:240px"></div>
+      <div class="facts" id="facts"></div>
+    </div>
+  </section>
+
+  <!-- PHOTOS -->
+  <section id="photos">
+    <div class="card">
+      <h2>Pictures of your life</h2>
+      <p class="muted" style="margin-top:0">Add a caption so your twin knows the story behind each one.</p>
+      <div class="row"><button class="pri" id="liveCam">Take a photo now</button>
+        <label class="btn">Upload photos<input type="file" accept="image/*" multiple id="up" class="sr"></label></div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- VOICE -->
+  <section id="voice">
+    <div class="card">
+      <h2>How your twin sounds</h2>
+      <p class="muted" style="margin-top:0">Uses your phone's own voices, so it works offline. Install the "English (UK)" voice in your phone's text-to-speech settings for the best result.</p>
+      <div class="row">
+        <select id="voiceSel" class="grow" aria-label="Voice"></select>
+        <label class="grow muted">Speed <span id="rateV">1.00</span>×<input type="range" id="rate" min="0.6" max="1.5" step="0.05" value="1"></label>
+        <label class="grow muted">Pitch <span id="pitchV">1.00</span><input type="range" id="pitch" min="0.5" max="1.5" step="0.05" value="1"></label>
+        <button id="testVoice">Test voice</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Real voice soundbites</h2>
+      <p class="muted" style="margin-top:0">When your twin speaks, it plays your real hello first and goodbye at the end.</p>
+      <div id="bites"></div>
+    </div>
+    <div class="card">
+      <h2>Voice pack for cloning</h2>
+      <p class="muted" style="margin-top:0">Read each line (about 10 seconds). Keep these for a real voice clone later, e.g. with Chatterbox on your PC.</p>
+      <div id="lines"></div>
+    </div>
+  </section>
+</div>
+
+<div class="cam hidden" id="camBox"><video id="camVid" playsinline autoplay muted></video>
+  <div class="row"><button id="camFlip">Flip</button><button class="pri" id="camSnap">Take photo</button><button id="camClose">Close</button></div></div>
+<div id="toast" role="status"></div>
+<a id="dl" class="hidden"></a>
+
+<script type="module">
+const WEBLLM='https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.88/+esm';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const CATS=['Basics','Life story','Work & projects','People I love','Opinions & beliefs','Humour & sayings','Likes & dislikes','Daily life','Writing style','Corrections'];
+const BITES=[['hello','Hello bite','e.g. "Alright, how\'s it going?"'],['bye','Goodbye bite','e.g. "Cheers, catch you later."'],['laugh','My laugh','just laugh!'],['yes','Agreeing','e.g. "Aye, that\'s right."']];
+const SCRIPT=["Hello, it's me. This is my voice, recorded so my twin can sound just like me.","I've lived in Yorkshire most of my life, and I wouldn't swap it for anywhere.",
+ "Honestly, you wouldn't believe what I saw in the sky the other night.","Right then, put the kettle on and I'll tell you the whole story.",
+ "Numbers like four, fifteen, ninety-nine and two thousand and twenty-six.","Is that a question? Yes! No… maybe. Well, I'm not so sure about that.",
+ "When I'm happy you can hear it, and when I'm tired, I slow right down.","Thanks for listening. Cheers, and I'll catch you next time."];
+const MODELS=[['Llama-3.2-1B-Instruct','Tiny','Fastest. Basic chat, fine on older phones.'],['Qwen2.5-1.5B-Instruct','Small','Good all-rounder. Recommended to start.'],
+ ['gemma-2-2b-it','Medium','More natural writing.'],['Llama-3.2-3B-Instruct','Smart','Better ideas. Needs 6 GB+ RAM.'],['Phi-3.5-mini-instruct','Smartest','Best thinking. Needs 8 GB+ RAM, slower.']];
+
+const st={profile:{name:'',voice:'',rate:1,pitch:1,faceId:'',model:''},facts:[],photos:[],voices:[],ideas:[],chat:[],mode:'me',kind:'money',
+  brain:{version:0,playbook:'',log:[],chatsSince:0},
+  cloud:{on:false,provider:'openrouter',key:'',model:'',base:'',use:{chat:true,smarter:true,ideas:true,write:true,extract:true}}};
+const PROVIDERS={
+  openrouter:{label:'OpenRouter: one key for Claude, ChatGPT, Gemini, DeepSeek, Grok + free models',short:'OpenRouter',base:'https://openrouter.ai/api/v1',type:'openai',def:'openrouter/free',key:'openrouter.ai/settings/keys',note:'Model "openrouter/free" costs nothing (rate limited). Or load the list and pick e.g. an anthropic/, openai/, google/, deepseek/ or x-ai/ model (needs credit).'},
+  gemini:{label:'Google Gemini (has a free tier)',short:'Gemini',base:'https://generativelanguage.googleapis.com/v1beta/openai',type:'openai',def:'gemini-3.8-flash',key:'aistudio.google.com/apikey',note:'Free key, no card. Check Google\'s terms on how free-tier data is used.'},
+  anthropic:{label:'Claude (Anthropic)',short:'Claude',base:'https://api.anthropic.com/v1',type:'anthropic',def:'',key:'console.anthropic.com/settings/keys',note:'Pay as you go. Tap Load models to pick one.'},
+  openai:{label:'ChatGPT (OpenAI)',short:'ChatGPT',base:'https://api.openai.com/v1',type:'openai',def:'',key:'platform.openai.com/api-keys',note:'Pay as you go. Tap Load models to pick one.'},
+  deepseek:{label:'DeepSeek',short:'DeepSeek',base:'https://api.deepseek.com/v1',type:'openai',def:'deepseek-chat',key:'platform.deepseek.com/api_keys',note:'Cheap. If it says it can\'t connect, use DeepSeek through OpenRouter instead.'},
+  xai:{label:'Grok (xAI)',short:'Grok',base:'https://api.x.ai/v1',type:'openai',def:'',key:'console.x.ai',note:'Tap Load models to pick one. If it can\'t connect, use Grok through OpenRouter instead.'},
+  custom:{label:'Other (any OpenAI-compatible server, e.g. Ollama on your PC)',short:'Custom',base:'',type:'openai',def:'',key:'',note:'Enter the base URL. For Ollama on your PC: http://YOUR-PC-IP:11434/v1 (set OLLAMA_ORIGINS=* on the PC).'}};
+const USES=[['chat','Chat'],['smarter','Get smarter'],['ideas','Ideas'],['write','Write'],['extract','Picking out facts']];
+const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2800)};
+const name=()=>st.profile.name||'me';
+
+/* ---------- local database (IndexedDB) ---------- */
+const STORES=['kv','facts','photos','voices','ideas'];
+const DB={db:null,
+  open(){return new Promise((res,rej)=>{const r=indexedDB.open('mirrorme',1);
+    r.onupgradeneeded=()=>{for(const s of STORES)r.result.createObjectStore(s,{keyPath:s==='kv'?'k':'id'})};
+    r.onsuccess=()=>{this.db=r.result;res()};r.onerror=()=>rej(r.error)})},
+  req(s,mode,fn){return new Promise((res,rej)=>{const t=this.db.transaction(s,mode),q=fn(t.objectStore(s));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})},
+  all(s){return this.req(s,'readonly',o=>o.getAll())},put(s,v){return this.req(s,'readwrite',o=>o.put(v))},
+  del(s,id){return this.req(s,'readwrite',o=>o.delete(id))},clear(s){return this.req(s,'readwrite',o=>o.clear())}};
+let persisted=false;
+async function put(col,item){const i=st[col].findIndex(x=>x.id===item.id);if(i<0)st[col].push(item);else st[col][i]=item;render();
+  try{await DB.put(col,item);if(!persisted&&navigator.storage&&navigator.storage.persist){persisted=true;navigator.storage.persist()}}catch{toast('Could not save. Is your phone storage full?')}}
+async function del(col,id){st[col]=st[col].filter(x=>x.id!==id);if(urls[id]){URL.revokeObjectURL(urls[id]);delete urls[id]}render();try{await DB.del(col,id)}catch{}}
+const saveKV=(k)=>DB.put('kv',{k,v:JSON.parse(JSON.stringify(k==='chat'?st.chat.filter(m=>!m.err).slice(-60):st[k]))}).catch(()=>{});
+const urls={};const urlOf=x=>x&&x.blob?(urls[x.id]||(urls[x.id]=URL.createObjectURL(x.blob))):'';
+
+/* ---------- the AI engine (runs on the phone) ---------- */
+let lib=null,engine=null,loaded='',loading=null,aiQ=Promise.resolve();
+const getLib=async()=>lib||(lib=await import(WEBLLM));
+async function gpuInfo(){if(!navigator.gpu)return null;try{const a=await navigator.gpu.requestAdapter();return a?{f16:a.features.has('shader-f16')}:null}catch{return null}}
+let modelList=[];
+async function listModels(){
+  const g=await gpuInfo();
+  if(!g){$('#models').innerHTML='<p class="muted">This browser can\'t run the AI (no WebGPU). Use Chrome on Android 12 or newer, and make sure Chrome is up to date.</p>';$('#loadAI').disabled=true;return}
+  try{const L=await getLib();const all=L.prebuiltAppConfig.model_list;
+    modelList=MODELS.map(([base,label,note])=>{const want=base+(g.f16?'-q4f16_1-MLC':'-q4f32_1-MLC');
+      const m=all.find(x=>x.model_id===want)||all.find(x=>x.model_id.startsWith(base+'-q4'));return m&&{id:m.model_id,label,note,mb:m.vram_required_MB||0}}).filter(Boolean);
+    const cached={};for(const m of modelList){try{cached[m.id]=await L.hasModelInCache(m.id)}catch{}}
+    if(!st.profile.model){const rec=modelList.find(m=>m.id.startsWith('Qwen2.5-1.5B'))||modelList[0];st.profile.model=rec?rec.id:''}
+    $('#models').innerHTML=modelList.map(m=>`<label class="model"><input type="radio" name="model" value="${esc(m.id)}" ${m.id===st.profile.model?'checked':''}>
+      <span><b>${esc(m.label)}</b> ${cached[m.id]?'<span class="done">· downloaded</span>':''}<small>${esc(m.note)}</small></span><span class="muted">${m.mb?'~'+(m.mb/1024).toFixed(1)+' GB':''}</span></label>`).join('');
+  }catch{$('#models').innerHTML='<p class="muted">Connect to the internet once to see the AI models. After download they work offline.</p>'}
+}
+function setPill(t,ok){const p=$('#aiPill');p.textContent=t;p.classList.toggle('ok',!!ok)}
+async function loadAI(id){
+  if(loading)return loading;
+  loading=(async()=>{
+    const L=await getLib();setPill('AI: loading…');$('#loadAI').disabled=true;
+    const cb=r=>{const pc=Math.round((r.progress||0)*100);$('#barFill').style.width=pc+'%';$('#loadText').textContent=r.text||'';setPill('AI: loading '+pc+'%')};
+    try{
+      if(engine&&loaded!==id){await engine.reload(id);}
+      else if(!engine){
+        try{engine=await L.CreateWebWorkerMLCEngine(new Worker(new URL('./worker.js',location.href),{type:'module'}),id,{initProgressCallback:cb})}
+        catch(e){engine=await L.CreateMLCEngine(id,{initProgressCallback:cb})}
+      }
+      loaded=id;st.profile.model=id;saveKV('profile');
+      const m=modelList.find(x=>x.id===id);setPill('AI: ready'+(m?' · '+m.label:''),true);$('#loadText').textContent='Ready. Works offline now.';$('#barFill').style.width='100%';
+    }catch(e){engine=null;loaded='';setPill('AI: failed');$('#loadText').textContent='Could not start the AI: '+(e&&e.message?e.message:'unknown error')+'. Try a smaller model.';throw e}
+    finally{$('#loadAI').disabled=false;loading=null}
+  })();
+  return loading;
+}
+async function ensureAI(){
+  if(engine)return;
+  if(st.profile.model){try{const L=await getLib();if(await L.hasModelInCache(st.profile.model)){await loadAI(st.profile.model);return}}catch{}}
+  showSetup();throw {code:'no_ai'};
+}
+/* ---------- cloud boost ---------- */
+const isCloud=f=>!!(st.cloud.on&&st.cloud.key&&st.cloud.model&&st.cloud.use[f]);
+const cloudBase=()=>(st.cloud.provider==='custom'?st.cloud.base:PROVIDERS[st.cloud.provider].base).replace(/\/+$/,'');
+function cloudHeaders(){const c=st.cloud,P=PROVIDERS[c.provider];
+  if(P.type==='anthropic')return{'content-type':'application/json','x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'};
+  const h={'content-type':'application/json',authorization:'Bearer '+c.key};if(c.provider==='openrouter'){h['HTTP-Referer']=location.origin;h['X-Title']='Mirror Me'}return h}
+async function readSSE(res,pick,onText){const rd=res.body.getReader(),dec=new TextDecoder();let buf='',t='';
+  for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+    while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith('data:'))continue;const d=line.slice(5).trim();if(!d||d==='[DONE]')continue;
+      try{const s=pick(JSON.parse(d));if(s){t+=s;onText(t)}}catch{}}}
+  return t}
+async function cloudCall(messages,{onText,schema,max=350,temp=0.7}={}){
+  const c=st.cloud,P=PROVIDERS[c.provider],base=cloudBase(),headers=cloudHeaders(),limit=Math.max(1024,max*3);
+  if(!base||!c.key||!c.model)throw{code:'cloud_setup'};
+  messages=messages.map(m=>({...m}));if(schema)messages[messages.length-1].content+='\n\nReply with ONLY valid JSON, no other text.';
+  let res;
+  if(P.type==='anthropic'){
+    const system=messages.filter(m=>m.role==='system').map(m=>m.content).join('\n'),msgs=messages.filter(m=>m.role!=='system');
+    res=await fetch(base+'/messages',{method:'POST',headers,body:JSON.stringify({model:c.model,max_tokens:limit,system,messages:msgs,stream:!!onText})});
+    if(!res.ok)throw{code:'cloud',status:res.status};
+    if(!onText){const j=await res.json();return(j.content||[]).map(b=>b.text||'').join('')}
+    return readSSE(res,d=>d.type==='content_block_delta'&&d.delta?d.delta.text||'':'',onText);
+  }
+  const body={model:c.model,messages,stream:!!onText};
+  if(c.provider==='openai')body.max_completion_tokens=limit;else{body.max_tokens=limit;body.temperature=temp}
+  if(schema&&c.provider!=='custom')body.response_format={type:'json_object'};
+  res=await fetch(base+'/chat/completions',{method:'POST',headers,body:JSON.stringify(body)});
+  if(!res.ok&&res.status===400&&body.response_format){delete body.response_format;res=await fetch(base+'/chat/completions',{method:'POST',headers,body:JSON.stringify(body)})}
+  if(!res.ok)throw{code:'cloud',status:res.status};
+  if(!onText){const j=await res.json();return(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||''}
+  return readSSE(res,d=>(d.choices&&d.choices[0]&&d.choices[0].delta&&d.choices[0].delta.content)||'',onText);
+}
+async function loadCloudModels(){
+  const b=$('#cLoad');readCloudForm();if(!st.cloud.key&&st.cloud.provider!=='custom')return toast('Paste your API key first.');
+  b.disabled=true;b.textContent='Loading…';
+  try{const r=await fetch(cloudBase()+'/models',{headers:cloudHeaders()});if(!r.ok)throw{status:r.status};
+    const j=await r.json(),ids=(j.data||j.models||[]).map(m=>String(m.id||m.name||'').replace(/^models\//,'')).filter(Boolean).sort();
+    $('#cModels').innerHTML=ids.slice(0,400).map(i=>`<option value="${esc(i)}">`).join('');toast(`${ids.length} models found. Tap the model box to choose.`);
+  }catch(e){toast(e&&e.status===401?'That key was rejected.':'Couldn\'t load the list. You can type a model name instead.')}
+  b.disabled=false;b.textContent='Load models';
+}
+function readCloudForm(){const c=st.cloud;c.on=$('#cOn').checked;c.provider=$('#cProv').value;c.key=$('#cKey').value.trim();c.model=$('#cModel').value.trim();c.base=$('#cBase').value.trim();
+  for(const[k]of USES)c.use[k]=$('#cu_'+k).checked}
+function fillCloudForm(){const c=st.cloud,P=PROVIDERS[c.provider]||PROVIDERS.openrouter;
+  $('#cProv').innerHTML=Object.entries(PROVIDERS).map(([k,p])=>`<option value="${k}">${esc(p.label)}</option>`).join('');$('#cProv').value=c.provider;
+  $('#cOn').checked=c.on;$('#cKey').value=c.key;$('#cModel').value=c.model||P.def;$('#cBase').value=c.base;
+  $('#cUse').innerHTML=USES.map(([k,l])=>`<label class="row muted" style="gap:6px"><input type="checkbox" id="cu_${k}" ${c.use[k]?'checked':''} style="width:20px;height:20px"> ${l}</label>`).join('');
+  provHelp();cloudPill()}
+function provHelp(){const k=$('#cProv').value,P=PROVIDERS[k];$('#cBase').classList.toggle('hidden',k!=='custom');
+  $('#cHelp').innerHTML=(P.key?`Get a key at <a href="https://${P.key}" target="_blank" rel="noopener">${P.key}</a>. `:'')+esc(P.note);
+  $('#cBox').style.opacity=$('#cOn').checked?1:.55}
+function cloudPill(){const on=st.cloud.on&&st.cloud.key&&st.cloud.model,p=$('#cloudPill');p.classList.toggle('hidden',!on);
+  if(on){p.textContent='Cloud: '+PROVIDERS[st.cloud.provider].short;p.classList.add('ok')}
+  $('#privPill').textContent=on?'Stored on this phone':'Private · on this phone'}
+
+function llm(messages,opts={}){
+  const f=opts.feature||'chat';
+  if(isCloud(f))return cloudCall(messages,opts).catch(async e=>{
+    let ok=!!engine;if(!ok&&st.profile.model){try{ok=await (await getLib()).hasModelInCache(st.profile.model)}catch{}}
+    if(ok){toast(cloudFail(e)+' Using the phone AI instead.');return localLLM(messages,opts)}throw e});
+  return localLLM(messages,opts);
+}
+const cloudFail=e=>!e||!e.code?'Couldn\'t reach the cloud AI (no signal, or it blocks phone apps: try OpenRouter).':e.code==='cloud_setup'?'Cloud AI isn\'t set up.':
+  e.status===401||e.status===403?'The cloud key was rejected.':e.status===402?'Your cloud account is out of credit.':e.status===429?'Cloud limit reached for now.':e.status===404?'That cloud model name wasn\'t found.':`Cloud AI error ${e.status}.`;
+function localLLM(messages,{onText,schema,max=350,temp=0.7}={}){
+  const run=async()=>{await ensureAI();
+    const req={messages,temperature:temp,max_tokens:max};
+    if(schema)req.response_format={type:'json_object',schema:JSON.stringify(schema)};
+    if(onText){req.stream=true;let t='';const it=await engine.chat.completions.create(req);for await(const c of it){t+=(c.choices[0]&&c.choices[0].delta&&c.choices[0].delta.content)||'';onText(t)}return t}
+    const r=await engine.chat.completions.create(req);return r.choices[0].message.content||'';};
+  const p=aiQ.then(run,run);aiQ=p.catch(()=>{});return p;
+}
+const parseJSON=t=>{const m=String(t).match(/[\[{][\s\S]*[\]}]/);return JSON.parse(m?m[0]:t)};
+const failMsg=e=>e&&e.code==='no_ai'?'Download the phone AI or set up Cloud boost first (AI & backup).':e&&(e.code==='cloud'||e.code==='cloud_setup'||e instanceof TypeError)?cloudFail(e):'The AI hit a snag. Try again, or pick a smaller model.';
+
+/* ---------- memory selection (small models have small memories) ---------- */
+const words=s=>new Set((String(s).toLowerCase().match(/[a-z']{4,}/g)||[]));
+function relevant(q,max=4500){
+  const w=words(q),now=Date.now();
+  const scored=st.facts.map(f=>{let s=0;for(const x of words(f.text))if(w.has(x))s+=3;
+    if(f.cat==='Basics')s+=3;if(f.cat==='Humour & sayings'||f.cat==='Corrections')s+=2;if(now-f.at<7*864e5)s+=1;return[s,f]}).sort((a,b)=>b[0]-a[0]);
+  let out='';for(const[,f]of scored){const l=`- (${f.cat}) ${f.text}\n`;if(out.length+l.length>max)break;out+=l}return out||'(nothing yet)';
+}
+const photoText=()=>st.photos.filter(p=>p.caption).slice(-12).map(p=>'- '+p.caption).join('\n');
+
+/* ---------- rendering ---------- */
+function render(){renderHead();renderFacts();renderPhotos();renderVoices();renderIdeas();renderBrain()}
+function score(){const cats=new Set(st.facts.map(f=>f.cat).filter(c=>c!=='Corrections')).size;
+  return Math.min(100,Math.round(cats*5+Math.min(30,st.facts.length)+Math.min(15,st.photos.length*3)+Math.min(15,st.voices.length*2)))}
+function renderHead(){
+  const s=score();$('#ring').style.strokeDashoffset=333-333*s/100;
+  $('#title').textContent=st.profile.name?st.profile.name+"'s twin":'Mirror Me';
+  const face=st.photos.find(p=>p.id===st.profile.faceId),f=$('#face');
+  if(face){f.innerHTML='<img alt="">';f.firstChild.src=urlOf(face)}else f.textContent=(st.profile.name||'?').slice(0,1).toUpperCase();
+  $('#stats').innerHTML=`<span><b>${s}%</b> of you</span><span><b>${st.facts.length}</b> memories</span><span><b>${st.photos.length}</b> photos</span><span><b>${st.voices.length}</b> clips</span>`;
+}
+function renderBrain(){
+  const b=st.brain;$('#brainInfo').textContent=`Brain v${b.version}`+(b.chatsSince?` · ${b.chatsSince} new`:'');
+  const last=b.log[b.log.length-1],card=$('#brainCard');if(!last){card.classList.add('hidden');return}
+  card.classList.remove('hidden');
+  card.innerHTML=`<h2>Brain v${b.version}: what I just learned</h2><ul style="margin:0 0 8px;padding-left:20px">${(last.changes||[]).map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`+
+   ((last.questions||[]).length?`<p class="muted" style="margin:0 0 6px">Tap a question to answer it:</p><div class="chips">${last.questions.map((q,i)=>`<button class="qchip ghost" data-q="${i}">${esc(q)}</button>`).join('')}</div>`:'');
+}
+function renderChat(){
+  const box=$('#chat'),shown=st.chat.filter(m=>!m.hidden);
+  if(!shown.length){box.innerHTML=`<p class="muted" style="margin:auto;text-align:center;max-width:34ch">Say hello, or tap <b>Interview me</b> and your twin will ask questions to learn who you are.</p>`;return}
+  box.innerHTML=shown.map((m,i)=>{
+    const who=m.role==='user'?(m.who==='guest'?'Guest':esc(name())):esc(name())+"'s twin";
+    const tools=m.role==='assistant'&&!m.err&&!m.pending?`<div class="tools"><button data-say="${i}">Play</button>${st.mode!=='guest'&&!m.fixed?`<button data-fix="${i}">Not me</button>`:''}${m.fixed?'<span class="done">Corrected</span>':''}</div><div class="fix hidden" id="fix${i}"><textarea placeholder="What would you really say?"></textarea><button class="pri" data-savefix="${i}">Teach the correction</button></div>`
+      :m.role==='user'&&m.who!=='guest'&&!m.saved?`<div class="tools"><button data-mem="${i}">Save as memory</button></div>`:'';
+    return `<div class="msg ${m.role}"><span class="who">${who}</span><span class="${m.pending?'think':''}">${esc(m.pending&&!m.content?'Thinking…':m.content)}</span>${tools}</div>`;
+  }).join('');box.scrollTop=box.scrollHeight;
+}
+function renderFacts(){
+  const q=$('#search').value.trim().toLowerCase(),list=st.facts.filter(f=>!q||f.text.toLowerCase().includes(q));
+  if(!st.facts.length){$('#facts').innerHTML='<p class="muted">Nothing yet. Add a fact above, or chat in Teach me mode.</p>';return}
+  $('#facts').innerHTML=CATS.map(c=>{const fs=list.filter(f=>f.cat===c).sort((a,b)=>b.at-a.at);
+    return fs.length?`<h3>${c} · ${fs.length}</h3>`+fs.map(f=>`<div class="fact"><span>${esc(f.text)}</span><button class="ghost" data-delfact="${esc(f.id)}">Delete</button></div>`).join(''):''}).join('')||'<p class="muted">No matches.</p>';
+}
+function renderPhotos(){
+  const g=$('#grid');if(!st.photos.length){g.innerHTML='<p class="muted">No photos yet. Take a selfie first: it becomes your twin\'s face.</p>';return}
+  g.innerHTML=[...st.photos].sort((a,b)=>b.at-a.at).map(p=>`<div class="ph" data-id="${esc(p.id)}"><img alt="${esc(p.caption||'Photo')}">
+    <div class="b"><input data-cap value="${esc(p.caption)}" placeholder="Caption: who, where, when" aria-label="Caption">
+    <div class="row">${st.profile.faceId===p.id?'<span class="done">My face</span>':'<button data-face>Use as face</button>'}<button class="ghost" data-delph>Delete</button></div></div></div>`).join('');
+  g.querySelectorAll('.ph').forEach(el=>{const p=st.photos.find(x=>x.id===el.dataset.id);if(p)el.querySelector('img').src=urlOf(p)});
+}
+const clipHTML=c=>`<div class="clip" data-id="${esc(c.id)}"><audio controls preload="none"></audio><button class="ghost" data-delvoice>Delete</button></div>`;
+function renderVoices(){
+  const recBtn=(attr,has,more)=>`<button class="${has?'':'pri'}" ${attr}>${has?(more?'Add another':'Re-record'):'Record'}</button>`;
+  $('#bites').innerHTML=BITES.map(([t,l,h])=>{const cs=st.voices.filter(v=>v.bite===t);return `<div class="line"><div><b>${l}</b> <span class="muted">${esc(h)}</span>${cs.map(clipHTML).join('')}</div>${recBtn(`data-rec="bite:${t}"`,cs.length,true)}</div>`}).join('');
+  $('#lines').innerHTML=SCRIPT.map((l,i)=>{const cs=st.voices.filter(v=>v.line===i);return `<div class="line"><div><q>${esc(l)}</q>${cs.map(clipHTML).join('')}</div>${recBtn(`data-rec="line:${i}"`,cs.length)}</div>`}).join('');
+  document.querySelectorAll('#voice .clip').forEach(el=>{const v=st.voices.find(x=>x.id===el.dataset.id);if(v)el.querySelector('audio').src=urlOf(v)});
+}
+function renderIdeas(){
+  document.querySelectorAll('[data-kind]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===st.kind));
+  $('#ideaGen').classList.toggle('hidden',st.kind==='saved');
+  const list=st.ideas.filter(i=>st.kind==='saved'?i.saved:i.kind===st.kind&&i.rating!=='down').sort((a,b)=>b.at-a.at).slice(0,30);
+  if(!list.length){$('#ideaList').innerHTML=`<p class="muted" style="margin-top:14px">${st.kind==='saved'?'Nothing saved yet.':'No ideas yet. Tap the button.'}</p>`;return}
+  $('#ideaList').innerHTML=list.map(i=>`<div class="idea" data-id="${esc(i.id)}"><h3>${esc(i.title)}</h3><p>${esc(i.why)}</p>
+    ${i.steps&&i.steps.length?`<ol>${i.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}
+    <div class="tags">${i.cost?`<span>Start-up: ${esc(i.cost)}</span>`:''}${i.potential?`<span>${i.kind==='money'?'Could make':'Payoff'}: ${esc(i.potential)}</span>`:''}${i.effort?`<span>Effort: ${esc(i.effort)}</span>`:''}</div>
+    <div class="row"><button data-rate="up" class="${i.rating==='up'?'on-btn':''}">Good idea</button><button data-rate="down">Not for me</button>
+    <button data-save class="${i.saved?'on-btn':''}">${i.saved?'Saved':'Save'}</button><button data-plan class="ghost">Plan it with me</button></div></div>`).join('');
+}
+
+/* ---------- talking ---------- */
+function system(q,interview){
+  const n=name();
+  const mode=st.mode==='coach'
+   ?`MODE: "Better ${n}". You are ${n}'s upgraded self: same voice and humour, but sharper, more organised, more ambitious and honest. Give concrete ideas and next steps for money, projects, habits, health routines, relationships. Disagree plainly when a plan won't work. Money ideas: realistic, legal, UK-based, never promise earnings, no gambling or investment tips, mention costs and risks.`
+   :st.mode==='me'?`You are talking with the real ${n}, who is teaching you about themselves. Reply briefly and naturally, and show interest.${interview?` Ask ONE friendly question about their life that you don't know the answer to yet.`:''}`
+   :`You are talking with a guest, not ${n}. Be friendly and in character but don't share private things (health, money, addresses, family problems).`;
+  return `You are the digital twin of ${n}. Reply AS ${n}: first person, British English, short and natural, in their own way of talking. Only use the memories below for facts about ${n}'s life; if you weren't taught something, say so in character and never invent life events. Under 70 words. Plain text.
+${mode}
+${st.brain.playbook?`YOUR PLAYBOOK:\n${st.brain.playbook.slice(0,isCloud('chat')?6000:1800)}\n`:''}MEMORIES:
+${relevant(q,isCloud('chat')?15000:4500)}${photoText()?`\nPHOTOS:\n${photoText()}`:''}`;
+}
+let busy=false;
+async function ask(text,{hidden=false,interview=false}={}){
+  if(busy)return;
+  st.chat.push({role:'user',content:text,who:st.mode,hidden});
+  const hist=st.chat.filter(m=>!m.err&&!m.pending).slice(isCloud('chat')?-20:-8).map(m=>({role:m.role,content:(m.who==='guest'?'[Guest] ':'')+m.content}));
+  while(hist.length&&hist[0].role!=='user')hist.shift();
+  const msgs=[{role:'system',content:system(text,interview)}];
+  for(const m of hist){const l=msgs[msgs.length-1];if(l.role===m.role)l.content+='\n'+m.content;else msgs.push(m)}
+  const bubble={role:'assistant',content:'',pending:true};st.chat.push(bubble);busy=true;renderChat();
+  try{bubble.content=(await llm(msgs,{feature:'chat',onText:t=>{bubble.content=t;renderChat()}})).trim()||'…?'}
+  catch(e){bubble.err=true;bubble.content=failMsg(e)}
+  bubble.pending=false;busy=false;renderChat();saveKV('chat');
+  if(!bubble.err&&!hidden&&st.mode!=='guest'){st.brain.chatsSince++;saveKV('brain');renderBrain()}
+  if($('#auto').checked&&!bubble.err)say(bubble.content);
+  if(!bubble.err&&!hidden&&st.mode!=='guest'&&text.length>=15)extract(text);
+}
+const FACT_SCHEMA={type:'object',properties:{facts:{type:'array',items:{type:'object',properties:{fact:{type:'string'},category:{type:'string',enum:CATS.slice(0,9)}},required:['fact','category']}}},required:['facts']};
+async function extract(text){
+  try{
+    const out=await llm([{role:'system',content:'You pull personal facts out of a message. Only facts the speaker states about themselves (life, people, likes, opinions, sayings, routines, work, goals). Write each as a short first-person sentence. Questions and small talk contain no facts: return an empty list.'},
+      {role:'user',content:`Message: "${text.slice(0,600)}"\nReturn JSON {"facts":[{"fact":...,"category":one of ${CATS.slice(0,9).join(' | ')}}]}`}],{feature:'extract',schema:FACT_SCHEMA,max:220,temp:0});
+    const j=parseJSON(out);let n=0;
+    for(const f of (j.facts||[]).slice(0,4)){const t=String(f.fact||'').trim().slice(0,400);if(t.length<6||st.facts.some(x=>x.text.toLowerCase()===t.toLowerCase()))continue;
+      await put('facts',{id:uid(),text:t,cat:CATS.includes(f.category)?f.category:'Basics',at:Date.now(),src:'chat'});n++}
+    if(n)toast(`Learned ${n} new thing${n>1?'s':''} about you`);
+  }catch{}
+}
+
+/* ---------- speaking ---------- */
+let voices=[];
+function loadVoices(){voices=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+  voices.sort((a,b)=>(b.lang==='en-GB')-(a.lang==='en-GB'));
+  $('#voiceSel').innerHTML=voices.length?voices.map(v=>`<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})${v.localService?'':' · online'}</option>`).join(''):'<option value="">Phone default voice</option>';
+  if(st.profile.voice)$('#voiceSel').value=st.profile.voice}
+const pick=t=>{const c=st.voices.filter(v=>v.bite===t);return c.length?c[Math.floor(Math.random()*c.length)]:null};
+const playClip=v=>new Promise(r=>{if(!v)return r();const a=new Audio(urlOf(v));a.onended=a.onerror=()=>r();a.play().catch(()=>r())});
+const speakTTS=t=>new Promise(r=>{if(!('speechSynthesis' in window))return r();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).slice(0,3000));
+  const v=voices.find(x=>x.name===st.profile.voice);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';u.rate=+st.profile.rate||1;u.pitch=+st.profile.pitch||1;u.onend=u.onerror=()=>r();speechSynthesis.speak(u)});
+let speaking=0;
+async function say(t){const my=++speaking;await playClip(pick('hello'));if(my!==speaking)return;await speakTTS(t);if(my===speaking)await playClip(pick('bye'))}
+
+/* ---------- getting smarter ---------- */
+const LVL_SCHEMA={type:'object',properties:{playbook:{type:'string'},changes:{type:'array',items:{type:'string'}},questions:{type:'array',items:{type:'string'}}},required:['playbook','changes','questions']};
+async function levelUp(){
+  const btn=$('#levelUp');if(btn.disabled)return;btn.disabled=true;btn.textContent='Thinking about myself…';btn.classList.add('think');
+  const n=name(),big=isCloud('smarter');
+  const chat=st.chat.filter(m=>!m.err&&!m.hidden).slice(big?-40:-16).map(m=>(m.role==='user'?(m.who==='guest'?'Guest':n):'Twin')+': '+m.content).join('\n').slice(big?-12000:-2800);
+  const corr=st.facts.filter(f=>f.cat==='Corrections'||f.cat==='Writing style').slice(-8).map(f=>'- '+f.text).join('\n');
+  const liked=st.ideas.filter(i=>i.rating==='up'||i.saved).map(i=>i.title).slice(-8).join('; ');
+  const disliked=st.ideas.filter(i=>i.rating==='down').map(i=>i.title).slice(-8).join('; ');
+  try{
+    const out=await llm([{role:'system',content:`You improve the playbook of ${n}'s AI twin so each version is better than the last at sounding like ${n}, understanding their goals, and giving advice they like. Only use the evidence given; never invent facts.`},
+      {role:'user',content:`CURRENT PLAYBOOK (v${st.brain.version}):\n${st.brain.playbook.slice(0,big?6000:1800)||'(empty)'}\n\nKEY MEMORIES:\n${relevant(chat+' '+corr,big?12000:2200)}\n\nRECENT CHAT:\n${chat||'(none)'}\n\nCORRECTIONS:\n${corr||'(none)'}\nIDEAS LIKED: ${liked||'none'}\nIDEAS REJECTED: ${disliked||'none'}\n\nWrite an improved playbook (${big?'under 500 words':'under 220 words'}, second person "You…", short sections: How ${n} talks; What matters to ${n}; Strengths and kit; What advice lands; Mistakes to avoid). Return JSON {"playbook": text, "changes": [3 short sentences starting "I…"], "questions": [2 short questions to learn more]}.`}],{feature:'smarter',schema:LVL_SCHEMA,max:big?1200:600,temp:0.4});
+    const j=parseJSON(out);if(!j.playbook||j.playbook.length<40)throw 0;
+    const b=st.brain;b.version++;b.playbook=String(j.playbook).slice(0,6000);b.chatsSince=0;
+    b.log=[...b.log,{v:b.version,at:Date.now(),changes:(j.changes||[]).slice(0,4).map(String),questions:(j.questions||[]).slice(0,3).map(String)}].slice(-15);
+    await saveKV('brain');renderBrain();toast(`Upgraded to Brain v${b.version}`);document.querySelector('[data-tab=talk]').click();
+  }catch(e){toast(e&&e.code?failMsg(e):'Couldn\'t upgrade this time. Try again.')}
+  btn.disabled=false;btn.textContent='Get smarter';btn.classList.remove('think');
+}
+
+/* ---------- ideas ---------- */
+const IDEA_SCHEMA={type:'object',properties:{ideas:{type:'array',items:{type:'object',properties:{title:{type:'string'},why:{type:'string'},steps:{type:'array',items:{type:'string'}},cost:{type:'string'},potential:{type:'string'},effort:{type:'string'}},required:['title','why','steps','cost','potential','effort']}}},required:['ideas']};
+async function genIdeas(){
+  const b=$('#genIdeas');if(b.disabled)return;b.disabled=true;b.textContent='Thinking…';
+  const kind=st.kind,n=name(),focus=$('#focus').value.trim().slice(0,160);
+  const seen=st.ideas.filter(i=>i.kind===kind).map(i=>i.title).slice(-20).join('; ');
+  const liked=st.ideas.filter(i=>i.kind===kind&&(i.rating==='up'||i.saved)).map(i=>i.title).slice(-8).join('; ');
+  const disliked=st.ideas.filter(i=>i.kind===kind&&i.rating==='down').map(i=>i.title).slice(-8).join('; ');
+  try{
+    const out=await llm([{role:'system',content:`You give ${n}, who lives in the UK, practical ${kind==='money'?'money-making or money-saving':'life-improvement (habits, health routines, relationships, skills, adventures)'} ideas that build on their real skills, kit and interests.${kind==='money'?' Legal and realistic, low start-up cost, honest earning ranges with "could", no gambling, no share or crypto tips, no get-rich-quick or MLM.':''}`},
+      {role:'user',content:`${focus?'Focus: '+focus+'\n':''}Liked before: ${liked||'none'}\nRejected before: ${disliked||'none'}\nDon't repeat: ${seen||'n/a'}\nPLAYBOOK:\n${st.brain.playbook.slice(0,1200)||'(none)'}\nMEMORIES:\n${relevant(focus+' work projects skills own likes',isCloud('ideas')?12000:2600)}\n\nReturn JSON {"ideas":[3 items with "title","why" (one sentence on why it suits ${n}),"steps" (3 short first steps),"cost" (e.g. "£0–£50"),"potential" (${kind==='money'?'e.g. "£100–£300 a month"':'e.g. "more energy"'}),"effort" ("Low"|"Medium"|"High")]}`}],{feature:'ideas',schema:IDEA_SCHEMA,max:700,temp:0.8});
+    const arr=(parseJSON(out).ideas)||[];
+    for(const x of arr.slice(0,3)){if(!x||!x.title)continue;
+      await put('ideas',{id:uid(),kind,title:String(x.title).slice(0,120),why:String(x.why||'').slice(0,400),steps:(Array.isArray(x.steps)?x.steps:[]).slice(0,4).map(s=>String(s).slice(0,200)),
+        cost:String(x.cost||'').slice(0,40),potential:String(x.potential||'').slice(0,60),effort:String(x.effort||'').slice(0,20),rating:'',saved:false,at:Date.now()})}
+    if(!arr.length)toast('No ideas came back. Try again.');
+  }catch(e){toast(failMsg(e))}
+  b.disabled=false;b.textContent='Give me 3 ideas';
+}
+
+/* ---------- write like me ---------- */
+let lastWrite='';
+async function write(){
+  const topic=$('#wTopic').value.trim();if(!topic){$('#wTopic').focus();return}
+  const b=$('#wGo');if(b.disabled)return;b.disabled=true;b.textContent='Writing…';$('#wOut').classList.remove('hidden');$('#wText').textContent='Thinking…';
+  const n=name(),type=$('#wType').value,style=st.facts.filter(f=>['Humour & sayings','Writing style','Corrections'].includes(f.cat)).slice(-15).map(f=>'- '+f.text).join('\n');
+  try{lastWrite=(await llm([{role:'system',content:`Write as ${n}, in their own voice, British English. Sound like a real person: no corporate phrases, no "dive in", no em dashes. Plain text only.\nSTYLE NOTES (most important):\n${style||'(none yet)'}\nPLAYBOOK:\n${st.brain.playbook.slice(0,1200)||'(none)'}\nMEMORIES:\n${relevant(topic,isCloud('write')?10000:2000)}`},
+      {role:'user',content:`Write a ${type} about: ${topic}`}],{feature:'write',max:500,temp:0.8,onText:t=>{$('#wText').textContent=t}})).trim();$('#wText').textContent=lastWrite}
+  catch(e){$('#wText').textContent=failMsg(e)}
+  b.disabled=false;b.textContent='Write it';
+}
+
+/* ---------- media ---------- */
+async function shrink(blob,max,q){const bmp=await createImageBitmap(blob);const s=Math.min(1,max/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');
+  c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',q))}
+async function addPhoto(blob){try{const p={id:uid(),caption:'',at:Date.now(),blob:await shrink(blob,1280,.82)};if(!st.profile.faceId){st.profile.faceId=p.id;saveKV('profile')}await put('photos',p)}catch{toast('Could not read that picture.')}}
+let camStream=null,facing='user';
+async function openCam(){try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing},audio:false});$('#camVid').srcObject=camStream;$('#camBox').classList.remove('hidden')}catch{toast('Camera not available. Use Upload instead.')}}
+function closeCam(){if(camStream)camStream.getTracks().forEach(t=>t.stop());camStream=null;$('#camBox').classList.add('hidden')}
+let rec=null,recTarget='',recTimer=0;
+async function toggleRec(btn,target){
+  if(rec){rec.stop();return}
+  try{const s=await navigator.mediaDevices.getUserMedia({audio:true});const chunks=[];rec=new MediaRecorder(s);recTarget=target;
+    rec.ondataavailable=e=>chunks.push(e.data);
+    rec.onstop=async()=>{s.getTracks().forEach(t=>t.stop());clearInterval(recTimer);const blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'});rec=null;
+      const [k,v]=recTarget.split(':');const old=st.voices.filter(x=>k==='line'?x.line===+v:false);for(const o of old)await del('voices',o.id);
+      await put('voices',{id:uid(),at:Date.now(),blob,...(k==='bite'?{bite:v}:{line:+v})});toast('Voice clip saved')};
+    rec.start();btn.classList.add('rec');let sec=0;btn.textContent='Stop 0:00';recTimer=setInterval(()=>{sec++;btn.textContent=`Stop 0:${String(sec).padStart(2,'0')}`;if(sec>=30&&rec)rec.stop()},1000);
+  }catch{toast('Microphone not available. Check the app\'s permissions.')}
+}
+
+/* ---------- backup ---------- */
+const toData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+async function backup(){
+  const b=$('#backup');b.disabled=true;b.textContent='Packing…';
+  try{
+    const pack={app:'mirror-me',v:1,at:Date.now(),profile:st.profile,brain:st.brain,chat:st.chat.filter(m=>!m.err).slice(-60),facts:st.facts,ideas:st.ideas,photos:[],voices:[]};
+    for(const p of st.photos)pack.photos.push({...p,blob:await toData(p.blob)});
+    for(const v of st.voices)pack.voices.push({...v,blob:await toData(v.blob)});
+    const gz=await new Response(new Blob([JSON.stringify(pack)]).stream().pipeThrough(new CompressionStream('gzip'))).blob();
+    const d=new Date(),a=$('#dl');a.href=URL.createObjectURL(gz);a.download=`mirror-me-backup-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.mmz`;a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast(`Backup ready: ${(gz.size/1048576).toFixed(1)} MB`);
+  }catch{toast('Backup failed.')}
+  b.disabled=false;b.textContent='Make backup file';
+}
+async function restore(file){
+  try{
+    const txt=await new Response(file.stream().pipeThrough(new DecompressionStream('gzip'))).text();const p=JSON.parse(txt);
+    if(p.app!=='mirror-me')throw 0;
+    for(const s of STORES)await DB.clear(s);
+    for(const k of Object.keys(urls)){URL.revokeObjectURL(urls[k]);delete urls[k]}
+    st.profile={...st.profile,...p.profile};st.brain={...st.brain,...p.brain};st.chat=p.chat||[];st.facts=p.facts||[];st.ideas=p.ideas||[];
+    st.photos=[];st.voices=[];
+    for(const x of p.photos||[])st.photos.push({...x,blob:await (await fetch(x.blob)).blob()});
+    for(const x of p.voices||[])st.voices.push({...x,blob:await (await fetch(x.blob)).blob()});
+    for(const k of['profile','brain','chat'])await saveKV(k);
+    for(const c of['facts','ideas','photos','voices'])for(const x of st[c])await DB.put(c,x);
+    render();renderChat();toast('Twin restored');
+  }catch{toast('That isn\'t a Mirror Me backup file.')}
+}
+async function storeInfo(){if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();$('#storeInfo').textContent=`Using ${(e.usage/1073741824).toFixed(2)} GB of space on this phone (includes the AI model).`}}
+
+/* ---------- events ---------- */
+function tab(id){document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===id));document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id))}
+function showSetup(){tab('setup');listModels();storeInfo();window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+$('#openSetup').onclick=showSetup;
+const NOTES={me:'Teach me: tell your twin about yourself and it picks out new facts automatically. Tap "Not me" to correct a reply.',
+  coach:'Better me: your best self, straight with you about money, projects and life.',guest:'Guest: a friend can chat with your twin. Nothing they say is saved.'};
+const setMode=m=>{st.mode=m;[['me','#modeMe'],['coach','#modeCoach'],['guest','#modeGuest']].forEach(([k,s])=>$(s).setAttribute('aria-pressed',k===m));
+  $('#interview').classList.toggle('hidden',m==='guest');$('#interview').textContent=m==='coach'?'What should I do next?':'Interview me';$('#talkNote').textContent=NOTES[m];renderChat()};
+$('#modeMe').onclick=()=>setMode('me');$('#modeCoach').onclick=()=>setMode('coach');$('#modeGuest').onclick=()=>setMode('guest');
+$('#form').onsubmit=e=>{e.preventDefault();const t=$('#inp').value.trim();if(!t)return;$('#inp').value='';ask(t)};
+$('#interview').onclick=()=>st.mode==='coach'?ask('Based on what you know about me, what are the two or three best things I should do next, for money and for life? Be straight with me.'):ask('Interview me so you can learn more about me.',{hidden:true,interview:true});
+$('#clearChat').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure){st.chat=[];renderChat();saveKV('chat');b.textContent='Clear chat';delete b.dataset.sure;return}
+  b.dataset.sure=1;b.textContent='Tap again to clear';setTimeout(()=>{b.textContent='Clear chat';delete b.dataset.sure},3000)};
+$('#chat').onclick=e=>{const shown=st.chat.filter(m=>!m.hidden),t=e.target;
+  if(t.dataset.say)say(shown[+t.dataset.say].content);
+  if(t.dataset.fix)$('#fix'+t.dataset.fix).classList.toggle('hidden');
+  if(t.dataset.mem){const m=shown[+t.dataset.mem];put('facts',{id:uid(),text:m.content.slice(0,600),cat:'Basics',at:Date.now(),src:'manual'});m.saved=true;renderChat();saveKV('chat');toast('Saved. Move it to the right category in Teach if you like.')}
+  if(t.dataset.savefix){const i=+t.dataset.savefix,fix=$('#fix'+i+' textarea').value.trim();if(!fix)return;const prev=[...shown.slice(0,i)].reverse().find(m=>m.role==='user');
+    put('facts',{id:uid(),cat:'Corrections',at:Date.now(),src:'fix',text:prev?`When asked "${prev.content.slice(0,160)}", I'd really say: "${fix.slice(0,300)}"`:`I'd really say: "${fix.slice(0,300)}"`});
+    shown[i].fixed=true;renderChat();saveKV('chat');toast('Correction learned')}};
+$('#levelUp').onclick=levelUp;
+$('#brainCard').onclick=e=>{const q=e.target.closest('[data-q]');if(!q)return;const last=st.brain.log[st.brain.log.length-1],text=last&&last.questions[+q.dataset.q];if(!text)return;
+  setMode('me');st.chat.push({role:'assistant',content:text});renderChat();saveKV('chat');$('#inp').focus()};
+document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{st.kind=b.dataset.kind;renderIdeas()});
+$('#genIdeas').onclick=genIdeas;
+$('#ideaList').onclick=e=>{const card=e.target.closest('.idea');if(!card)return;const i=st.ideas.find(x=>x.id===card.dataset.id);if(!i)return;
+  if(e.target.dataset.rate){const r=e.target.dataset.rate;put('ideas',{...i,rating:i.rating===r?'':r});if(r==='down')toast('Got it. Fewer like that.')}
+  if(e.target.hasAttribute('data-save'))put('ideas',{...i,saved:!i.saved});
+  if(e.target.hasAttribute('data-plan')){tab('talk');setMode('coach');ask(`Help me plan this idea step by step, honestly: "${i.title}". ${i.why}`)}};
+$('#wGo').onclick=write;$('#wAgain').onclick=write;
+$('#wCopy').onclick=()=>{if(lastWrite)navigator.clipboard.writeText(lastWrite).then(()=>toast('Copied')).catch(()=>toast('Press and hold the text to copy it'))};
+$('#wTeach').onclick=()=>{const t=$('#wFix').value.trim();if(!t)return;put('facts',{id:uid(),cat:'Writing style',text:`When writing a ${$('#wType').value.toLowerCase()}: ${t.slice(0,300)}`,at:Date.now(),src:'write'});$('#wFix').value='';toast('Style learned. Tap Try again.')};
+CATS.forEach(c=>$('#cat').insertAdjacentHTML('beforeend',`<option>${c}</option>`));
+$('#factForm').onsubmit=e=>{e.preventDefault();const t=$('#factTxt').value.trim();if(!t)return;put('facts',{id:uid(),text:t.slice(0,800),cat:$('#cat').value,at:Date.now(),src:'manual'});$('#factTxt').value='';toast('Saved to your twin')};
+$('#search').oninput=renderFacts;
+const twoTap=(b,fn)=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent=b.dataset.orig||'Delete';fn();return}b.dataset.orig=b.textContent;b.dataset.sure=1;b.textContent='Sure?';setTimeout(()=>{if(b.isConnected&&b.dataset.sure){b.textContent=b.dataset.orig;delete b.dataset.sure}},3000)};
+$('#facts').onclick=e=>{const id=e.target.dataset.delfact;if(id)twoTap(e.target,()=>del('facts',id))};
+$('#grid').onclick=e=>{const card=e.target.closest('.ph');if(!card)return;const id=card.dataset.id;
+  if(e.target.hasAttribute('data-face')){st.profile.faceId=id;saveKV('profile');render()}
+  if(e.target.hasAttribute('data-delph'))twoTap(e.target,()=>{if(st.profile.faceId===id){st.profile.faceId='';saveKV('profile')}del('photos',id)})};
+$('#grid').addEventListener('change',e=>{if(!e.target.hasAttribute('data-cap'))return;const p=st.photos.find(x=>x.id===e.target.closest('.ph').dataset.id);if(p){put('photos',{...p,caption:e.target.value.slice(0,200)});toast('Caption saved')}});
+$('#up').onchange=async e=>{for(const f of e.target.files)await addPhoto(f);e.target.value=''};
+$('#liveCam').onclick=openCam;$('#camClose').onclick=closeCam;$('#camFlip').onclick=()=>{facing=facing==='user'?'environment':'user';closeCam();openCam()};
+$('#camSnap').onclick=()=>{const v=$('#camVid'),c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.toBlob(b=>{if(b)addPhoto(b);toast('Photo saved')},'image/jpeg',.9)};
+$('#voice').addEventListener('click',e=>{const r=e.target.closest('[data-rec]');if(r){if(rec&&!r.classList.contains('rec'))return toast('Stop the current recording first.');toggleRec(r,r.dataset.rec)}
+  if(e.target.hasAttribute('data-delvoice'))twoTap(e.target,()=>del('voices',e.target.closest('.clip').dataset.id))});
+$('#voiceSel').onchange=e=>{st.profile.voice=e.target.value;saveKV('profile')};
+$('#rate').oninput=e=>{$('#rateV').textContent=(+e.target.value).toFixed(2)};$('#rate').onchange=e=>{st.profile.rate=+e.target.value;saveKV('profile')};
+$('#pitch').oninput=e=>{$('#pitchV').textContent=(+e.target.value).toFixed(2)};$('#pitch').onchange=e=>{st.profile.pitch=+e.target.value;saveKV('profile')};
+$('#testVoice').onclick=()=>say(`Alright, it's ${name()} here. Or at least, it's my twin.`);
+$('#nameForm').onsubmit=e=>{e.preventDefault();const v=$('#nameIn').value.trim();if(!v)return;st.profile.name=v.slice(0,40);saveKV('profile');render();renderChat();toast('Name saved')};
+$('#models').addEventListener('change',e=>{if(e.target.name==='model'){st.profile.model=e.target.value;saveKV('profile')}});
+$('#loadAI').onclick=()=>{const id=(document.querySelector('[name=model]:checked')||{}).value;if(!id)return;loadAI(id).then(()=>{listModels();storeInfo();toast('Your twin\'s brain is ready')}).catch(()=>{})};
+$('#delModel').onclick=e=>twoTap(e.currentTarget,async()=>{const id=(document.querySelector('[name=model]:checked')||{}).value;if(!id)return;try{const L=await getLib();if(loaded===id&&engine){await engine.unload();engine=null;loaded='';setPill('AI: not loaded')}
+  await L.deleteModelAllInfoInCache(id);toast('Model deleted');listModels();storeInfo()}catch{toast('Could not delete it.')}});
+$('#cOn').onchange=provHelp;
+$('#cProv').onchange=()=>{const P=PROVIDERS[$('#cProv').value];$('#cModel').value=P.def;$('#cModels').innerHTML='';provHelp()};
+$('#cLoad').onclick=loadCloudModels;
+$('#cSave').onclick=()=>{readCloudForm();if(st.cloud.on&&(!st.cloud.key&&st.cloud.provider!=='custom'||!st.cloud.model))return toast('Add a key and a model name first.');saveKV('cloud');cloudPill();toast(st.cloud.on?'Cloud boost on':'Cloud boost off: fully private')};
+$('#cTest').onclick=async e=>{const b=e.currentTarget;readCloudForm();b.disabled=true;b.textContent='Testing…';
+  try{const t=await cloudCall([{role:'user',content:'Reply with just the word: ready'}],{max:20,temp:0});toast('Connected: '+String(t).trim().slice(0,40))}catch(err){toast(cloudFail(err))}
+  b.disabled=false;b.textContent='Test connection'};
+$('#backup').onclick=backup;$('#restore').onchange=e=>{const f=e.target.files[0];if(f)restore(f);e.target.value=''};
+let installEvt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('#install').classList.remove('hidden')});
+$('#install').onclick=async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice;installEvt=null;$('#install').classList.add('hidden')};
+
+/* ---------- start ---------- */
+(async()=>{
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  try{await DB.open();
+    for(const r of await DB.all('kv')){if(r.k==='profile')st.profile={...st.profile,...r.v};if(r.k==='cloud')st.cloud={...st.cloud,...r.v,use:{...st.cloud.use,...(r.v.use||{})}};if(r.k==='brain')st.brain={...st.brain,...r.v};if(r.k==='chat')st.chat=r.v||[]}
+    for(const c of['facts','photos','voices','ideas'])st[c]=await DB.all(c);
+  }catch{toast('Storage is blocked on this browser, so nothing will be saved.')}
+  $('#nameIn').value=st.profile.name;$('#rate').value=st.profile.rate;$('#rateV').textContent=(+st.profile.rate).toFixed(2);$('#pitch').value=st.profile.pitch;$('#pitchV').textContent=(+st.profile.pitch).toFixed(2);
+  if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+  fillCloudForm();setMode('me');render();renderChat();
+  if(!st.profile.name||(!st.profile.model&&!(st.cloud.on&&st.cloud.key))){showSetup();return}
+  try{const L=await getLib();if(await L.hasModelInCache(st.profile.model)){await listModels();loadAI(st.profile.model).catch(()=>{})}}catch{}
+})();
+</script>
+</body>
+</html>
